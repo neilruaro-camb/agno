@@ -33,21 +33,21 @@ class KnowledgeDomainConfig(BaseModel):
     display_name: Optional[str] = None
 
 
+class KnowledgeInstanceDbConfig(BaseModel):
+    """Database configuration for a knowledge instance"""
+
+    db_id: str
+    domain_config: Optional[KnowledgeDomainConfig] = None
+    tables: List[str] = []
+
+
 class KnowledgeInstanceConfig(BaseModel):
     """Configuration for a single knowledge instance"""
 
     id: str
     name: str
     description: Optional[str] = None
-    db_id: str
-    table: str
-
-
-class KnowledgeTableConfig(BaseModel):
-    """Configuration for a knowledge table containing its instances"""
-
-    table_name: str
-    knowledge_instances: List[KnowledgeInstanceConfig] = []
+    db: List[KnowledgeInstanceDbConfig] = []
 
 
 class MetricsDomainConfig(BaseModel):
@@ -102,7 +102,8 @@ class KnowledgeDatabaseConfig(BaseModel):
 
     db_id: str
     domain_config: Optional[KnowledgeDomainConfig] = None
-    tables: List[KnowledgeTableConfig] = []
+    tables: List[str] = []
+    knowledge_instances: List[KnowledgeInstanceConfig] = []
 
 
 class KnowledgeConfig(KnowledgeDomainConfig):

@@ -265,7 +265,8 @@ def _generate_knowledge_id(name: str, db_id: str) -> str:
     import hashlib
 
     id_seed = f"{name}:{db_id}"
-    hash_hex = hashlib.md5(id_seed.encode()).hexdigest()
+    # Use SHA256 instead of MD5 for FIPS compliance
+    hash_hex = hashlib.sha256(id_seed.encode()).hexdigest()
     return f"{hash_hex[:8]}-{hash_hex[8:12]}-{hash_hex[12:16]}-{hash_hex[16:20]}-{hash_hex[20:32]}"
 
 

@@ -26,7 +26,7 @@ from agno.os.config import (
     KnowledgeDatabaseConfig,
     KnowledgeDomainConfig,
     KnowledgeInstanceConfig,
-    KnowledgeTableConfig,
+    KnowledgeInstanceDbConfig,
     MemoryConfig,
     MemoryDomainConfig,
     MetricsConfig,
@@ -1101,33 +1101,38 @@ class AgentOS:
         if knowledge_config.dbs is None:
             knowledge_config.dbs = []
 
-        # Group knowledge instances by (db_id, table)
-        # Structure: { db_id: { table_name: [KnowledgeInstanceConfig, ...] } }
-        db_table_instances: dict[str, dict[str, list[KnowledgeInstanceConfig]]] = {}
+        # Group knowledge instances by db_id
+        # Structure: { db_id: [KnowledgeInstanceConfig, ...] }
+        db_instances: dict[str, list[KnowledgeInstanceConfig]] = {}
 
         for knowledge in self.knowledge_instances:
             contents_db = getattr(knowledge, "contents_db", None)
             if contents_db:
                 db_id = contents_db.id
-                table_name = contents_db.knowledge_table_name
                 knowledge_name = getattr(knowledge, "name", None) or f"knowledge_{db_id}"
                 knowledge_id = _generate_knowledge_id(knowledge_name, db_id)
+
+                # Get all unique tables for this db
+                db_tables = list(set(db.knowledge_table_name for db in self.knowledge_dbs.get(db_id, [])))
 
                 instance_config = KnowledgeInstanceConfig(
                     id=knowledge_id,
                     name=knowledge_name,
                     description=getattr(knowledge, "description", None),
-                    db_id=db_id,
-                    table=table_name,
+                    db=[
+                        KnowledgeInstanceDbConfig(
+                            db_id=db_id,
+                            domain_config=KnowledgeDomainConfig(display_name=db_id),
+                            tables=db_tables,
+                        )
+                    ],
                 )
 
-                if db_id not in db_table_instances:
-                    db_table_instances[db_id] = {}
-                if table_name not in db_table_instances[db_id]:
-                    db_table_instances[db_id][table_name] = []
-                db_table_instances[db_id][table_name].append(instance_config)
+                if db_id not in db_instances:
+                    db_instances[db_id] = []
+                db_instances[db_id].append(instance_config)
 
-        # Build KnowledgeDatabaseConfig for each db with its tables and instances
+        # Build KnowledgeDatabaseConfig for each db
         dbs_with_specific_config = [db.db_id for db in knowledge_config.dbs]
 
         for db_id, dbs in self.knowledge_dbs.items():
@@ -1135,22 +1140,12 @@ class AgentOS:
                 # Get all unique table names for this db
                 unique_tables = list(set(db.knowledge_table_name for db in dbs))
 
-                # Build table configs with their knowledge instances
-                table_configs = []
-                for table_name in unique_tables:
-                    instances = db_table_instances.get(db_id, {}).get(table_name, [])
-                    table_configs.append(
-                        KnowledgeTableConfig(
-                            table_name=table_name,
-                            knowledge_instances=instances,
-                        )
-                    )
-
                 knowledge_config.dbs.append(
                     KnowledgeDatabaseConfig(
                         db_id=db_id,
                         domain_config=KnowledgeDomainConfig(display_name=db_id),
-                        tables=table_configs,
+                        tables=unique_tables,
+                        knowledge_instances=db_instances.get(db_id, []),
                     )
                 )
 
