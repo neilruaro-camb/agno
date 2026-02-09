@@ -76,6 +76,27 @@ knowledge = Knowledge(
     content_sources=[sharepoint, github_docs, azure_blob],
 )
 
+knowledge2 = Knowledge(
+    name="Personal Knowledge Base",
+    description="Unified knowledge from multiple sources",
+    contents_db=contents_db,
+    vector_db=vector_db,
+    content_sources=[sharepoint, github_docs, azure_blob],
+)
+
+contents_db = PostgresDb(
+    db_url="postgresql+psycopg://ai:ai@localhost:5532/ai",
+    knowledge_table="knowledge_contents2",
+)
+
+knowledge3 = Knowledge(
+    name="Company Knowledge Base",
+    description="Unified knowledge from multiple sources",
+    contents_db=contents_db,
+    vector_db=vector_db,
+    content_sources=[sharepoint, github_docs, azure_blob],
+)
+
 agent = Agent(
     model=OpenAIChat(id="gpt-4o-mini"),
     knowledge=knowledge,
@@ -83,7 +104,7 @@ agent = Agent(
 )
 
 agent_os = AgentOS(
-    knowledge=[knowledge],
+    knowledge=[knowledge, knowledge2, knowledge3],
     agents=[agent],
 )
 app = agent_os.get_app()

@@ -1101,8 +1101,8 @@ class AgentOS:
         if knowledge_config.dbs is None:
             knowledge_config.dbs = []
 
-        # Build knowledge instances list
-        all_instances: list[KnowledgeInstanceConfig] = []
+        # Build knowledge instances list, deduplicating by id
+        instances_by_id: dict[str, KnowledgeInstanceConfig] = {}
 
         for knowledge in self.knowledge_instances:
             contents_db = getattr(knowledge, "contents_db", None)
@@ -1111,8 +1111,12 @@ class AgentOS:
                 knowledge_name = getattr(knowledge, "name", None) or f"knowledge_{db_id}"
                 knowledge_id = _generate_knowledge_id(knowledge_name, db_id)
 
-                # Get all unique tables for this db
-                db_tables = list(set(db.knowledge_table_name for db in self.knowledge_dbs.get(db_id, [])))
+                # Skip if already processed
+                if knowledge_id in instances_by_id:
+                    continue
+
+                # Use the specific table this knowledge instance is configured with
+                table_name = contents_db.knowledge_table_name
 
                 instance_config = KnowledgeInstanceConfig(
                     id=knowledge_id,
@@ -1122,13 +1126,13 @@ class AgentOS:
                         KnowledgeInstanceDbConfig(
                             db_id=db_id,
                             domain_config=KnowledgeDomainConfig(display_name=db_id),
-                            tables=db_tables,
+                            tables=[table_name],
                         )
                     ],
                 )
-                all_instances.append(instance_config)
+                instances_by_id[knowledge_id] = instance_config
 
-        knowledge_config.knowledge_instances = all_instances
+        knowledge_config.knowledge_instances = list(instances_by_id.values())
 
         # Build KnowledgeDatabaseConfig for each db
         dbs_with_specific_config = [db.db_id for db in knowledge_config.dbs]
