@@ -39,33 +39,33 @@ vector_db = PgVector(
 
 # Define content source configs (credentials can come from env vars)
 
-sharepoint = SharePointConfig(
-    id="sharepoint",
-    name="Product Data",
-    tenant_id=getenv("SHAREPOINT_TENANT_ID"),  # or os.getenv("SHAREPOINT_TENANT_ID")
-    client_id=getenv("SHAREPOINT_CLIENT_ID"),
-    client_secret=getenv("SHAREPOINT_CLIENT_SECRET"),
-    hostname=getenv("SHAREPOINT_HOSTNAME"),
-    site_id=getenv("SHAREPOINT_SITE_ID"),
-)
+# sharepoint = SharePointConfig(
+#     id="sharepoint",
+#     name="Product Data",
+#     tenant_id=getenv("SHAREPOINT_TENANT_ID"),  # or os.getenv("SHAREPOINT_TENANT_ID")
+#     client_id=getenv("SHAREPOINT_CLIENT_ID"),
+#     client_secret=getenv("SHAREPOINT_CLIENT_SECRET"),
+#     hostname=getenv("SHAREPOINT_HOSTNAME"),
+#     site_id=getenv("SHAREPOINT_SITE_ID"),
+# )
 
-github_docs = GitHubConfig(
-    id="my-repo",
-    name="My Repository",
-    repo="private/repo",
-    token=getenv("GITHUB_TOKEN"),  # Fine-grained PAT with Contents: read
-    branch="main",
-)
+# github_docs = GitHubConfig(
+#     id="my-repo",
+#     name="My Repository",
+#     repo="private/repo",
+#     token=getenv("GITHUB_TOKEN"),  # Fine-grained PAT with Contents: read
+#     branch="main",
+# )
 
-azure_blob = AzureBlobConfig(
-    id="azure-blob",
-    name="Azure Blob",
-    tenant_id=getenv("AZURE_TENANT_ID"),
-    client_id=getenv("AZURE_CLIENT_ID"),
-    client_secret=getenv("AZURE_CLIENT_SECRET"),
-    storage_account=getenv("AZURE_STORAGE_ACCOUNT_NAME"),
-    container=getenv("AZURE_CONTAINER_NAME"),
-)
+# azure_blob = AzureBlobConfig(
+#     id="azure-blob",
+#     name="Azure Blob",
+#     tenant_id=getenv("AZURE_TENANT_ID"),
+#     client_id=getenv("AZURE_CLIENT_ID"),
+#     client_secret=getenv("AZURE_CLIENT_SECRET"),
+#     storage_account=getenv("AZURE_STORAGE_ACCOUNT_NAME"),
+#     container=getenv("AZURE_CONTAINER_NAME"),
+# )
 
 # Create Knowledge with content sources
 knowledge = Knowledge(
@@ -73,7 +73,7 @@ knowledge = Knowledge(
     description="Unified knowledge from multiple sources",
     contents_db=contents_db,
     vector_db=vector_db,
-    content_sources=[sharepoint, github_docs, azure_blob],
+    # content_sources=[sharepoint, github_docs, azure_blob],
 )
 
 knowledge2 = Knowledge(
@@ -81,7 +81,7 @@ knowledge2 = Knowledge(
     description="Unified knowledge from multiple sources",
     contents_db=contents_db,
     vector_db=vector_db,
-    content_sources=[sharepoint, github_docs, azure_blob],
+    # content_sources=[sharepoint, github_docs, azure_blob],
 )
 
 contents_db = PostgresDb(
@@ -94,7 +94,7 @@ knowledge3 = Knowledge(
     description="Unified knowledge from multiple sources",
     contents_db=contents_db,
     vector_db=vector_db,
-    content_sources=[sharepoint, github_docs, azure_blob],
+    # content_sources=[sharepoint, github_docs, azure_blob],
 )
 
 agent = Agent(
