@@ -43,6 +43,13 @@ class KnowledgeInstanceConfig(BaseModel):
     table: str
 
 
+class KnowledgeTableConfig(BaseModel):
+    """Configuration for a knowledge table containing its instances"""
+
+    table_name: str
+    knowledge_instances: List[KnowledgeInstanceConfig] = []
+
+
 class MetricsDomainConfig(BaseModel):
     """Configuration for the Metrics domain of the AgentOS"""
 
@@ -90,11 +97,18 @@ class MemoryConfig(MemoryDomainConfig):
     dbs: Optional[List[DatabaseConfig[MemoryDomainConfig]]] = None
 
 
+class KnowledgeDatabaseConfig(BaseModel):
+    """Configuration for a knowledge database with its tables and instances"""
+
+    db_id: str
+    domain_config: Optional[KnowledgeDomainConfig] = None
+    tables: List[KnowledgeTableConfig] = []
+
+
 class KnowledgeConfig(KnowledgeDomainConfig):
     """Configuration for the Knowledge domain of the AgentOS"""
 
-    dbs: Optional[List[DatabaseConfig[KnowledgeDomainConfig]]] = None
-    knowledge_instances: Optional[List[KnowledgeInstanceConfig]] = None
+    dbs: Optional[List[KnowledgeDatabaseConfig]] = None
 
 
 class MetricsConfig(MetricsDomainConfig):
