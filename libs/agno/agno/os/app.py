@@ -1101,9 +1101,8 @@ class AgentOS:
         if knowledge_config.dbs is None:
             knowledge_config.dbs = []
 
-        # Group knowledge instances by db_id
-        # Structure: { db_id: [KnowledgeInstanceConfig, ...] }
-        db_instances: dict[str, list[KnowledgeInstanceConfig]] = {}
+        # Build knowledge instances list
+        all_instances: list[KnowledgeInstanceConfig] = []
 
         for knowledge in self.knowledge_instances:
             contents_db = getattr(knowledge, "contents_db", None)
@@ -1127,10 +1126,9 @@ class AgentOS:
                         )
                     ],
                 )
+                all_instances.append(instance_config)
 
-                if db_id not in db_instances:
-                    db_instances[db_id] = []
-                db_instances[db_id].append(instance_config)
+        knowledge_config.knowledge_instances = all_instances
 
         # Build KnowledgeDatabaseConfig for each db
         dbs_with_specific_config = [db.db_id for db in knowledge_config.dbs]
@@ -1145,7 +1143,6 @@ class AgentOS:
                         db_id=db_id,
                         domain_config=KnowledgeDomainConfig(display_name=db_id),
                         tables=unique_tables,
-                        knowledge_instances=db_instances.get(db_id, []),
                     )
                 )
 

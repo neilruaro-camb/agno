@@ -98,18 +98,18 @@ class MemoryConfig(MemoryDomainConfig):
 
 
 class KnowledgeDatabaseConfig(BaseModel):
-    """Configuration for a knowledge database with its tables and instances"""
+    """Configuration for a knowledge database with its tables"""
 
     db_id: str
     domain_config: Optional[KnowledgeDomainConfig] = None
     tables: List[str] = []
-    knowledge_instances: List[KnowledgeInstanceConfig] = []
 
 
 class KnowledgeConfig(KnowledgeDomainConfig):
     """Configuration for the Knowledge domain of the AgentOS"""
 
     dbs: Optional[List[KnowledgeDatabaseConfig]] = None
+    knowledge_instances: List[KnowledgeInstanceConfig] = []
 
 
 class MetricsConfig(MetricsDomainConfig):
