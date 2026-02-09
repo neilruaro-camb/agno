@@ -1108,15 +1108,18 @@ class AgentOS:
             contents_db = getattr(knowledge, "contents_db", None)
             if contents_db:
                 db_id = contents_db.id
+                table_name = contents_db.knowledge_table_name
                 knowledge_name = getattr(knowledge, "name", None) or f"knowledge_{db_id}"
                 knowledge_id = _generate_knowledge_id(knowledge_name, db_id)
 
-                # Skip if already processed
+                # If already processed, merge tables
                 if knowledge_id in instances_by_id:
+                    existing = instances_by_id[knowledge_id]
+                    # Find matching db config and add table if not already present
+                    for db_config in existing.db:
+                        if db_config.db_id == db_id and table_name not in db_config.tables:
+                            db_config.tables.append(table_name)
                     continue
-
-                # Use the specific table this knowledge instance is configured with
-                table_name = contents_db.knowledge_table_name
 
                 instance_config = KnowledgeInstanceConfig(
                     id=knowledge_id,
