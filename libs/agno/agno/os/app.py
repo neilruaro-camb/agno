@@ -26,7 +26,7 @@ from agno.os.config import (
     KnowledgeDatabaseConfig,
     KnowledgeDomainConfig,
     KnowledgeInstanceConfig,
-    KnowledgeInstanceDbConfig,
+    KnowledgeTableConfig,
     MemoryConfig,
     MemoryDomainConfig,
     MetricsConfig,
@@ -1101,8 +1101,9 @@ class AgentOS:
         if knowledge_config.dbs is None:
             knowledge_config.dbs = []
 
-        # Build knowledge instances list, deduplicating by id
-        instances_by_id: dict[str, KnowledgeInstanceConfig] = {}
+        # Group knowledge instances by (db_id, table_name), deduplicating by knowledge_id within each table
+        # Structure: { db_id: { table_name: { knowledge_id: KnowledgeInstanceConfig } } }
+        db_table_instances: dict[str, dict[str, dict[str, KnowledgeInstanceConfig]]] = {}
 
         for knowledge in self.knowledge_instances:
             contents_db = getattr(knowledge, "contents_db", None)
@@ -1110,34 +1111,25 @@ class AgentOS:
                 db_id = contents_db.id
                 table_name = contents_db.knowledge_table_name
                 knowledge_name = getattr(knowledge, "name", None) or f"knowledge_{db_id}"
-                knowledge_id = _generate_knowledge_id(knowledge_name, db_id)
+                knowledge_id = _generate_knowledge_id(knowledge_name, db_id, table_name)
 
-                # If already processed, merge tables
-                if knowledge_id in instances_by_id:
-                    existing = instances_by_id[knowledge_id]
-                    # Find matching db config and add table if not already present
-                    for db_config in existing.db:
-                        if db_config.db_id == db_id and table_name not in db_config.tables:
-                            db_config.tables.append(table_name)
+                if db_id not in db_table_instances:
+                    db_table_instances[db_id] = {}
+                if table_name not in db_table_instances[db_id]:
+                    db_table_instances[db_id][table_name] = {}
+
+                # Skip if already processed (deduplicate by knowledge_id within table)
+                if knowledge_id in db_table_instances[db_id][table_name]:
                     continue
 
                 instance_config = KnowledgeInstanceConfig(
                     id=knowledge_id,
                     name=knowledge_name,
                     description=getattr(knowledge, "description", None),
-                    db=[
-                        KnowledgeInstanceDbConfig(
-                            db_id=db_id,
-                            domain_config=KnowledgeDomainConfig(display_name=db_id),
-                            tables=[table_name],
-                        )
-                    ],
                 )
-                instances_by_id[knowledge_id] = instance_config
+                db_table_instances[db_id][table_name][knowledge_id] = instance_config
 
-        knowledge_config.knowledge_instances = list(instances_by_id.values())
-
-        # Build KnowledgeDatabaseConfig for each db
+        # Build KnowledgeDatabaseConfig for each db with its tables and instances
         dbs_with_specific_config = [db.db_id for db in knowledge_config.dbs]
 
         for db_id, dbs in self.knowledge_dbs.items():
@@ -1145,11 +1137,22 @@ class AgentOS:
                 # Get all unique table names for this db
                 unique_tables = list(set(db.knowledge_table_name for db in dbs))
 
+                # Build table configs with their knowledge instances
+                table_configs = []
+                for table_name in unique_tables:
+                    instances = list(db_table_instances.get(db_id, {}).get(table_name, {}).values())
+                    table_configs.append(
+                        KnowledgeTableConfig(
+                            table_name=table_name,
+                            knowledge_instances=instances,
+                        )
+                    )
+
                 knowledge_config.dbs.append(
                     KnowledgeDatabaseConfig(
                         db_id=db_id,
                         domain_config=KnowledgeDomainConfig(display_name=db_id),
-                        tables=unique_tables,
+                        tables=table_configs,
                     )
                 )
 

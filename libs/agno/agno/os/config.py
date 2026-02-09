@@ -33,21 +33,19 @@ class KnowledgeDomainConfig(BaseModel):
     display_name: Optional[str] = None
 
 
-class KnowledgeInstanceDbConfig(BaseModel):
-    """Database configuration for a knowledge instance"""
-
-    db_id: str
-    domain_config: Optional[KnowledgeDomainConfig] = None
-    tables: List[str] = []
-
-
 class KnowledgeInstanceConfig(BaseModel):
     """Configuration for a single knowledge instance"""
 
     id: str
     name: str
     description: Optional[str] = None
-    db: List[KnowledgeInstanceDbConfig] = []
+
+
+class KnowledgeTableConfig(BaseModel):
+    """Configuration for a knowledge table with its instances"""
+
+    table_name: str
+    knowledge_instances: List[KnowledgeInstanceConfig] = []
 
 
 class MetricsDomainConfig(BaseModel):
@@ -102,14 +100,13 @@ class KnowledgeDatabaseConfig(BaseModel):
 
     db_id: str
     domain_config: Optional[KnowledgeDomainConfig] = None
-    tables: List[str] = []
+    tables: List[KnowledgeTableConfig] = []
 
 
 class KnowledgeConfig(KnowledgeDomainConfig):
     """Configuration for the Knowledge domain of the AgentOS"""
 
     dbs: Optional[List[KnowledgeDatabaseConfig]] = None
-    knowledge_instances: List[KnowledgeInstanceConfig] = []
 
 
 class MetricsConfig(MetricsDomainConfig):
